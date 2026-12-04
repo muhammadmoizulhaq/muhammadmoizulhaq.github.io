@@ -1,0 +1,5 @@
+  const onDownload = () => {
+    play("click");
+    void import("@/lib/achievements").then((m) => m.unlock("archivist"));
+    import("@/lib/cv-pdf").then((m) => m.downloadGeneratedCv());
+  };
