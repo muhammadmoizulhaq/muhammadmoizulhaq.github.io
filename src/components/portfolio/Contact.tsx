@@ -4,8 +4,8 @@ import { Mail, Phone, MapPin, Send, Github, Linkedin, Twitter, Globe, Download, 
 import { SectionTitle } from "./About";
 import { Tilt3D } from "./Tilt3D";
 import { PROFILE, type SocialLink } from "@/lib/portfolio-data";
-import { withBasePath } from "@/lib/utils";
 import { useSound } from "@/hooks/use-sound";
+import { downloadGeneratedCv } from "@/lib/cv-pdf";
 
 /** Map a social-link platform key to its Lucide icon. */
 const LINK_ICON: Record<SocialLink["platform"], React.ReactNode> = {
@@ -77,40 +77,40 @@ export function Contact() {
               </div>
             )}
 
-            {/* Resume — download (always works) + print (save-as-PDF fallback) */}
+            {/* Generate a fresh Europass-inspired CV and download it on click */}
             <div className="mt-5 border border-[color-mix(in_oklch,var(--neon-green)_35%,transparent)] bg-[color-mix(in_oklch,var(--neon-green)_6%,transparent)] p-3">
               <div className="mb-2 flex items-center gap-1.5 font-pixel text-[11px] text-[var(--neon-green)]">
                 <Printer size={10} /> RESUME.SYS
               </div>
               <div className="flex gap-2">
-                <a
-                  href={withBasePath(PROFILE.resumeFile)}
-                  download
+                <button
+                  type="button"
                   onClick={() => {
                     play("click");
+                    downloadGeneratedCv();
                     void import("@/lib/achievements").then((m) => m.unlock("archivist"));
                   }}
                   onMouseEnter={() => play("hover")}
                   className="group flex flex-1 items-center justify-center gap-2 border border-[color-mix(in_oklch,var(--neon-green)_60%,transparent)] bg-[color-mix(in_oklch,var(--neon-green)_14%,transparent)] py-2.5 font-pixel text-[11px] neon-green transition-all hover:bg-[color-mix(in_oklch,var(--neon-green)_24%,transparent)]"
                 >
                   <Download size={13} className="transition-transform group-hover:translate-y-0.5" /> DOWNLOAD .PDF
-                </a>
+                </button>
                 <button
                   onClick={() => {
                     play("click");
                     void import("@/lib/achievements").then((m) => m.unlock("archivist"));
-                    window.open(withBasePath(PROFILE.resumeFile), "_blank", "noopener,noreferrer");
+                    downloadGeneratedCv();
                   }}
                   onMouseEnter={() => play("hover")}
-                  aria-label="Open resume to print or save as PDF"
-                  title="Print / save resume as PDF"
+                  aria-label="Generate Europass CV PDF"
+                  title="Generate Europass CV PDF"
                   className="flex items-center justify-center gap-1.5 border border-[color-mix(in_oklch,var(--neon-amber)_40%,transparent)] px-3 py-2.5 font-retro text-[11px] text-[var(--neon-amber)] transition-all hover:bg-[color-mix(in_oklch,var(--neon-amber)_14%,transparent)]"
                 >
-                  <Printer size={13} /> PRINT
+                  <Printer size={13} /> GENERATE
                 </button>
               </div>
-              <p className="mt-2 text-center font-retro text-[10px] text-muted-foreground">
-                no printer? browser “Save as PDF” works too
+              <p class="mt-2 text-center font-retro text-[10px] text-muted-foreground">
+                generates a fresh CV from current portfolio data
               </p>
             </div>
           </div>
@@ -134,7 +134,7 @@ export function Contact() {
               name="from"
               required
               placeholder="you@domain.com"
-              className="mt-1 w-full border border-[color-mix(in_oklch,var(--neon-amber)_30%,transparent)] bg-background/60 px-3 py-2 font-retro text-base text-foreground outline-none focus:border-[color-mix(in_oklch,var(--neon-amber)_70%,transparent)]"
+              className="mt-1 w-full border border-[color-mix(in_oklch,var(--neon-amber)_30%,transparent)] bg-background/60 px-3 py-2 font-retro text-base text-foreground outline-none focus:border-[var(--neon-amber)]"
             />
 
             <label className="mt-4 block font-retro text-xs text-muted-foreground">
@@ -145,7 +145,7 @@ export function Contact() {
               name="subject"
               required
               placeholder="Project / role / collaboration"
-              className="mt-1 w-full border border-[color-mix(in_oklch,var(--neon-amber)_30%,transparent)] bg-background/60 px-3 py-2 font-retro text-base text-foreground outline-none focus:border-[color-mix(in_oklch,var(--neon-amber)_70%,transparent)]"
+              className="mt-1 w-full border border-[color-mix(in_oklch,var(--neon-amber)_30%,transparent)] bg-background/60 px-3 py-2 font-retro text-base text-foreground outline-none focus:border-[var(--neon-amber)]"
             />
 
             <label className="mt-4 block font-retro text-xs text-muted-foreground">
@@ -156,12 +156,12 @@ export function Contact() {
               required
               rows={5}
               placeholder="Tell me about the opportunity…"
-              className="mt-1 w-full resize-none border border-[color-mix(in_oklch,var(--neon-amber)_30%,transparent)] bg-background/60 px-3 py-2 font-retro text-base text-foreground outline-none focus:border-[color-mix(in_oklch,var(--neon-amber)_70%,transparent)]"
+              className="mt-1 w-full resize-none border border-[color-mix(in_oklch,var(--neon-amber)_30%,transparent)] bg-background/60 px-3 py-2 font-retro text-base text-foreground outline-none focus:border-[var(--neon-amber)]"
             />
 
             <button
               type="submit"
-              className="mt-5 flex w-full items-center justify-center gap-2 border border-[color-mix(in_oklch,var(--neon-amber)_60%,transparent)] bg-[color-mix(in_oklch,var(--neon-amber)_12%,transparent)] py-3 font-pixel text-[10px] neon-amber transition-all hover:bg-[color-mix(in_oklch,var(--neon-amber)_22%,transparent)]"
+              className="mt-5 flex w-full items-center justify-center gap-2 border border-[color-mix(in_oklch,var(--neon-amber)_60%,transparent)] bg-[color-mix(in_oklch,var(--neon-amber)_12%,transparent)] py-2.5 font-pixel text-[11px] neon-amber transition-all hover:bg-[color-mix(in_oklch,var(--neon-amber)_22%,transparent)]"
             >
               <Send size={14} /> TRANSMIT
             </button>
@@ -204,18 +204,10 @@ function ContactRow({
         {icon}
       </span>
       <div className="min-w-0">
-        <div className="font-retro text-[10px] uppercase tracking-wider text-muted-foreground">
-          {label}
-        </div>
+        <div className="font-retro text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
         <div className="truncate font-retro text-base text-foreground">{value}</div>
       </div>
     </div>
   );
-  return href ? (
-    <a href={href} className="block">
-      {inner}
-    </a>
-  ) : (
-    inner
-  );
+  return href ? <a href={href} className="block">{inner}</a> : inner;
 }
