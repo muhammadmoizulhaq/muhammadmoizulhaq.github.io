@@ -1,20 +1,24 @@
 import { EXPERIENCES, PROFILE, PROJECTS, SKILLS } from "@/lib/portfolio-data";
 
 type PdfPage = { commands: string[]; y: number };
+type CvItem = { text: string; bold?: boolean; bullet?: boolean };
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
-const LEFT = 42;
-const RIGHT = 553.28;
-const LABEL_X = 42;
+const PAGE_LEFT = 42;
+const PAGE_RIGHT = PAGE_WIDTH - 42;
+const LABEL_X = PAGE_LEFT;
+const LABEL_WIDTH = 104;
 const BODY_X = 164;
-const BODY_WIDTH = RIGHT - BODY_X;
+const BODY_WIDTH = PAGE_RIGHT - BODY_X;
 const BOTTOM = 42;
+const FIRST_PAGE_TOP = 660;
+const NEXT_PAGE_TOP = PAGE_HEIGHT - 66;
 
-const NAVY = "0.09 0.14 0.37";
-const BLUE = "0.16 0.29 0.67";
-const CYAN = "0.50 0.74 0.89";
-const INK = "0.13 0.15 0.23";
+const NAVY = "0.13 0.15 0.17";
+const CYAN = "0.50 0.74 0.77";
+const INK = "0.16 0.17 0.18";
+const MUTED = "0.37 0.39 0.40";
 
 function pdfText(value: string): string {
   return value
@@ -31,121 +35,139 @@ function pdfText(value: string): string {
 }
 
 function wrap(text: string, fontSize: number, width: number): string[] {
-  const limit = Math.max(20, Math.floor(width / (fontSize * 0.53)));
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
+  const maxChars = Math.max(12, Math.floor(width / (fontSize * 0.49)));
+  const result: string[] = [];
   let line = "";
-  for (const word of words) {
-    if (line && `${line} ${word}`.length > limit) {
-      lines.push(line);
+
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (!line) {
       line = word;
+    } else if (`${line} ${word}`.length <= maxChars) {
+      line += ` ${word}`;
     } else {
-      line = line ? `${line} ${word}` : word;
+      result.push(line);
+      line = word;
     }
   }
-  if (line) lines.push(line);
-  return lines;
+  if (line) result.push(line);
+  return result;
 }
 
-function textCommand(text: string, x: number, y: number, size: number, bold = false, color = INK): string {
+function textCommand(
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  bold = false,
+  color = INK,
+): string {
   return `BT /${bold ? "F2" : "F1"} ${size} Tf ${color} rg 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfText(text)}) Tj ET`;
 }
 
-function addFirstHeader(page: PdfPage): void {
-  page.commands.push(`q ${NAVY} rg 0 ${PAGE_HEIGHT - 151} ${PAGE_WIDTH} 151 re f Q`);
-  page.commands.push(`q ${CYAN} rg 0 ${PAGE_HEIGHT - 151} ${PAGE_WIDTH} 4 re f Q`);
-  page.commands.push(textCommand("MUHAMMAD MOIZ", LEFT, PAGE_HEIGHT - 60, 25, true, "1 1 1"));
-  page.commands.push(textCommand("UL HAQ", LEFT, PAGE_HEIGHT - 91, 25, true, "1 1 1"));
-  page.commands.push(textCommand("Gameplay & Systems Engineer", LEFT, PAGE_HEIGHT - 119, 12, false, CYAN));
-
-  const contactX = 365;
-  page.commands.push(textCommand(PROFILE.location, contactX, PAGE_HEIGHT - 58, 8.5, false, "1 1 1"));
-  page.commands.push(textCommand(PROFILE.email, contactX, PAGE_HEIGHT - 78, 8.5, false, "1 1 1"));
-  page.commands.push(textCommand("+971 55 719 1072", contactX, PAGE_HEIGHT - 98, 8.5, false, "1 1 1"));
-  page.commands.push(textCommand("Nationality: Pakistani", contactX, PAGE_HEIGHT - 118, 8.5, true, "1 1 1"));
-}
-
 function startPage(pages: PdfPage[], first: boolean): PdfPage {
-  const page: PdfPage = { commands: [], y: first ? 660 : 785 };
+  const page: PdfPage = {
+    commands: [],
+    y: first ? FIRST_PAGE_TOP : NEXT_PAGE_TOP,
+  };
   pages.push(page);
-  if (first) addFirstHeader(page);
-  else {
-    page.commands.push(`q ${NAVY} rg 0 ${PAGE_HEIGHT - 48} ${PAGE_WIDTH} 48 re f Q`);
-    page.commands.push(textCommand("MUHAMMAD MOIZ UL HAQ  |  CURRICULUM VITAE", LEFT, PAGE_HEIGHT - 30, 11, true, "1 1 1"));
+
+  if (first) {
+    page.commands.push(`q ${NAVY} rg 0 ${PAGE_HEIGHT - 151} ${PAGE_WIDTH} 151 re f Q`);
+    page.commands.push(`q ${CYAN} rg 0 ${PAGE_HEIGHT - 151} ${PAGE_WIDTH} 4 re f Q`);
+    page.commands.push(textCommand("MUHAMMAD MOIZ", PAGE_LEFT, PAGE_HEIGHT - 59, 25, true, "1 1 1"));
+    page.commands.push(textCommand("UL HAQ", PAGE_LEFT, PAGE_HEIGHT - 90, 25, true, "1 1 1"));
+    page.commands.push(textCommand("Gameplay & Systems Engineer", PAGE_LEFT, PAGE_HEIGHT - 119, 12, false, CYAN));
+
+    const contactX = 363;
+    page.commands.push(textCommand(PROFILE.location, contactX, PAGE_HEIGHT - 59, 8.5, false, "1 1 1"));
+    page.commands.push(textCommand(PROFILE.email, contactX, PAGE_HEIGHT - 80, 8.5, false, "1 1 1"));
+    page.commands.push(textCommand("+971 55 719 1072", contactX, PAGE_HEIGHT - 101, 8.5, false, "1 1 1"));
+    page.commands.push(textCommand("Open to remote opportunities", contactX, PAGE_HEIGHT - 122, 8.5, false, "1 1 1"));
+  } else {
+    page.commands.push(`q ${NAVY} rg 0 ${PAGE_HEIGHT - 44} ${PAGE_WIDTH} 44 re f Q`);
+    page.commands.push(textCommand("MUHAMMAD MOIZ UL HAQ", PAGE_LEFT, PAGE_HEIGHT - 28, 10, true, "1 1 1"));
+    page.commands.push(textCommand("CURRICULUM VITAE", PAGE_RIGHT - 115, PAGE_HEIGHT - 28, 8, false, "1 1 1"));
   }
   return page;
 }
 
+function drawSectionLabel(page: PdfPage, label: string, continued: boolean): void {
+  const displayLabel = continued ? `${label} (cont.)` : label;
+  const lines = wrap(displayLabel, 11, LABEL_WIDTH);
+  lines.forEach((line, index) => {
+    page.commands.push(textCommand(line, LABEL_X, page.y - index * 14, 11, false, INK));
+  });
+  page.commands.push(`q ${CYAN} RG 1.4 w ${BODY_X} ${(page.y - 7).toFixed(2)} m ${PAGE_RIGHT} ${(page.y - 7).toFixed(2)} l S Q`);
+  page.y -= Math.max(lines.length * 14, 14) + 10;
+}
+
+/** Generate a searchable Europass-inspired CV PDF and download it as moiz-cv.pdf. */
 export function downloadGeneratedCv(): void {
   const pages: PdfPage[] = [];
   let page = startPage(pages, true);
 
-  const ensureSpace = (height: number) => {
-    if (page.y - height < BOTTOM) page = startPage(pages, false);
+  const continuePage = (sectionLabel: string) => {
+    page = startPage(pages, false);
+    drawSectionLabel(page, sectionLabel, true);
   };
 
-  const section = (label: string, blocks: Array<{ text: string; bold?: boolean; bullet?: boolean }>) => {
-    const prepared = blocks.map((block) => ({
-      ...block,
-      lines: wrap(block.text, 9.2, BODY_WIDTH - (block.bullet ? 12 : 0)),
+  const section = (label: string, items: CvItem[]) => {
+    const itemLines = items.map((item) => ({
+      ...item,
+      lines: wrap(item.text, item.bullet ? 9.3 : 9.5, BODY_WIDTH - (item.bullet ? 15 : 0)),
     }));
-    const total = 22 + prepared.reduce((sum, block) => sum + block.lines.length * 13 + 4, 0);
-    ensureSpace(Math.min(total, PAGE_HEIGHT - BOTTOM - 65));
+    const sectionHeaderHeight = 24;
+    const firstItemHeight = itemLines.length ? itemLines[0].lines.length * 13 + 5 : 0;
+    if (page.y - sectionHeaderHeight - firstItemHeight < BOTTOM) {
+      page = startPage(pages, false);
+    }
+    drawSectionLabel(page, label, false);
 
-    page.commands.push(textCommand(label, LABEL_X, page.y, 10.5, false, BLUE));
-    page.commands.push(`q ${CYAN} RG 0.7 w ${BODY_X} ${(page.y - 5).toFixed(2)} m ${RIGHT} ${(page.y - 5).toFixed(2)} l S Q`);
-    page.y -= 19;
+    for (const item of itemLines) {
+      const lineHeight = 13;
+      const itemHeight = item.lines.length * lineHeight + 5;
+      if (page.y - itemHeight < BOTTOM) continuePage(label);
 
-    for (const block of prepared) {
-      const x = BODY_X + (block.bullet ? 12 : 0);
-      if (block.bullet) page.commands.push(textCommand("-", BODY_X, page.y, 9, true, CYAN));
-      for (let i = 0; i < block.lines.length; i++) {
-        if (page.y < BOTTOM + 15) page = startPage(pages, false);
-        page.commands.push(textCommand(block.lines[i], x, page.y, 9.2, Boolean(block.bold) && i === 0));
-        page.y -= 13;
+      const textX = BODY_X + (item.bullet ? 14 : 0);
+      if (item.bullet) {
+        page.commands.push(`q ${CYAN} rg ${BODY_X} ${(page.y + 1).toFixed(2)} 4 4 re f Q`);
       }
-      page.y -= 4;
+      item.lines.forEach((line, index) => {
+        page.commands.push(
+          textCommand(line, textX, page.y - index * lineHeight, item.bullet ? 9.3 : 9.5, Boolean(item.bold) && index === 0, item.bold ? INK : MUTED),
+        );
+      });
+      page.y -= itemHeight;
     }
     page.y -= 8;
   };
 
   section("Objective:", [
-    { text: "Greetings! I'm Muhammad Moiz ul haq, a gameplay and systems engineer passionate about building immersive experiences and robust multiplayer products." },
-    { text: "I design scalable gameplay systems, optimize C++ performance and networking, and collaborate with teams to ship reliable, engaging software across gaming and simulation projects." },
-  ]);
-
-  section("Education:", [
-    { text: "October 2019 - September 2020: Unreal Engine and C++ development, Services Hospital, Lahore, Pakistan", bold: true },
+    { text: "Gameplay and systems engineer with 5+ years of experience creating performance-critical features for immersive products and multiplayer experiences." },
+    { text: "Specialized in scalable gameplay systems, C++ performance, and networking, with a focus on shipping reliable, engaging software across gaming and simulation." },
   ]);
 
   section("Skills:", [
     { text: "Languages: C / C++ (expert), Python", bullet: true },
-    { text: "Engines: Unreal Engine 5, Blueprints, Gameplay Framework", bullet: true },
-    { text: "Specialisms: Multiplayer networking, system architecture, performance profiling and memory optimisation", bullet: true },
-  ]);
-
-  section("Digital Skills:", [
-    { text: "Unreal Engine, C++, Python, Git, Visual Studio, Rider, Perforce", bullet: true },
-    { text: "Multiplayer replication, REST APIs, profiling and optimisation", bullet: true },
-  ]);
-
-  section("Additional Skills:", [
-    { text: "Technical research and R&D", bullet: true },
-    { text: "Cross-functional collaboration and team mentoring", bullet: true },
+    { text: "Game engines: Unreal Engine 5, Blueprints, Gameplay Framework", bullet: true },
+    { text: "Core: Multiplayer networking, system architecture, performance profiling, memory optimization", bullet: true },
+    { text: "Practices: REST APIs, code review, mentoring, cross-functional collaboration", bullet: true },
   ]);
 
   section("Work Experience:", EXPERIENCES.flatMap((experience) => [
-    { text: `${experience.period}: ${experience.role}, ${experience.company}, ${experience.location}`, bold: true },
+    { text: `${experience.period} | ${experience.role}`, bold: true },
+    { text: `${experience.company} | ${experience.location}` },
     ...experience.highlights.map((highlight) => ({ text: highlight, bullet: true })),
   ]));
 
   section("Selected Projects:", PROJECTS.slice(0, 6).flatMap((project) => [
-    { text: `${project.title} - ${project.category}`, bold: true },
+    { text: `${project.title} | ${project.category}`, bold: true },
     { text: project.description, bullet: true },
   ]));
 
-  section("Technical Profile:", [
-    { text: `Core strengths: ${SKILLS.map((skill) => skill.name).join(", ")}`, bullet: true },
+  section("Digital Skills:", [
+    { text: SKILLS.map((skill) => skill.name).join(" | "), bullet: true },
+    { text: "Unreal Engine, C++, Python, Git, Visual Studio, Rider, Perforce", bullet: true },
   ]);
 
   const objects: string[] = [];
@@ -171,22 +193,21 @@ export function downloadGeneratedCv(): void {
 
   let pdf = "%PDF-1.4\n";
   const offsets = [0];
-  for (let i = 0; i < objects.length; i++) {
+  for (let index = 0; index < objects.length; index++) {
     offsets.push(pdf.length);
-    pdf += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`;
+    pdf += `${index + 1} 0 obj\n${objects[index]}\nendobj\n`;
   }
   const xrefOffset = pdf.length;
   pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
   for (const offset of offsets.slice(1)) pdf += `${String(offset).padStart(10, "0")} 00000 n \n`;
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
 
-  const blob = new Blob([pdf], { type: "application/pdf" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "moiz-cv.pdf";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const objectUrl = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = "moiz-cv.pdf";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
 }
