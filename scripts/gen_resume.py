@@ -1,233 +1,221 @@
 #!/usr/bin/env python3
-"""Generate an ATS-safe resume PDF for Muhammad Moiz ul haq.
+"""Generate Muhammad Moiz ul haq's Europass-inspired CV PDF.
+
 Output: public/resume/Muhammad-Moiz-Resume.pdf
 """
 import os
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.lib.enums import TA_LEFT, TA_CENTER, TA_JUSTIFY
 from reportlab.lib import colors
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, HRFlowable, Table, TableStyle,
-    KeepTogether,
-)
+from reportlab.lib.enums import TA_LEFT
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.pdfbase.pdfmetrics import registerFontFamily
+from reportlab.platypus import (
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
+)
+from reportlab.lib.styles import ParagraphStyle
 
-# ── Font Registration ──
-FB = "/usr/share/fonts/truetype/freefont"
-pdfmetrics.registerFont(TTFont("FreeSans", f"{FB}/FreeSans.ttf"))
-pdfmetrics.registerFont(TTFont("FreeSans-Bold", f"{FB}/FreeSansBold.ttf"))
-pdfmetrics.registerFont(TTFont("FreeSans-Italic", f"{FB}/FreeSansOblique.ttf"))
-pdfmetrics.registerFont(TTFont("FreeSans-BoldItalic", f"{FB}/FreeSansBoldOblique.ttf"))
-registerFontFamily(
-    "FreeSans",
-    normal="FreeSans", bold="FreeSans-Bold",
-    italic="FreeSans-Italic", boldItalic="FreeSans-BoldItalic",
-)
+# ── Fonts ────────────────────────────────────────────────────────────────────
+FONT_DIR = "/usr/share/fonts/truetype/dejavu"
+if not os.path.isdir(FONT_DIR):
+    FONT_DIR = "/usr/share/fonts/truetype/freefont"
 
-# ── Palette (ATS-safe: dark colours only, prints as near-black) ──
-ACCENT = colors.HexColor("#92400e")   # amber-800 — section headers + rules
-INK = colors.HexColor("#1a1a1a")      # body text
-MUTED = colors.HexColor("#525252")    # meta / contact
-RULE = colors.HexColor("#b45309")     # separator rule (amber-700)
+pdfmetrics.registerFont(TTFont("CVSans", f"{FONT_DIR}/DejaVuSans.ttf" if os.path.exists(f"{FONT_DIR}/DejaVuSans.ttf") else f"{FONT_DIR}/FreeSans.ttf"))
+pdfmetrics.registerFont(TTFont("CVSans-Bold", f"{FONT_DIR}/DejaVuSans-Bold.ttf" if os.path.exists(f"{FONT_DIR}/DejaVuSans-Bold.ttf") else f"{FONT_DIR}/FreeSansBold.ttf"))
 
-# ── Styles ──
-name_style = ParagraphStyle(
-    "Name", fontName="FreeSans-Bold", fontSize=23, leading=26,
-    alignment=TA_CENTER, textColor=INK, spaceAfter=1,
-)
-title_style = ParagraphStyle(
-    "Title", fontName="FreeSans-Bold", fontSize=11.5, leading=14,
-    alignment=TA_CENTER, textColor=ACCENT, spaceAfter=4,
-)
-contact_style = ParagraphStyle(
-    "Contact", fontName="FreeSans", fontSize=9.5, leading=13,
-    alignment=TA_CENTER, textColor=MUTED, spaceAfter=2,
-)
-section_title_style = ParagraphStyle(
-    "SectionTitle", fontName="FreeSans-Bold", fontSize=12, leading=15,
-    textColor=ACCENT, spaceBefore=9, spaceAfter=2,
-)
-job_title_style = ParagraphStyle(
-    "JobTitle", fontName="FreeSans-Bold", fontSize=10.5, leading=13,
-    textColor=INK, spaceAfter=0,
-)
-job_meta_style = ParagraphStyle(
-    "JobMeta", fontName="FreeSans-Italic", fontSize=9.5, leading=12,
-    textColor=MUTED, spaceAfter=2,
-)
-bullet_style = ParagraphStyle(
-    "Bullet", fontName="FreeSans", fontSize=9.5, leading=13,
-    leftIndent=12, bulletIndent=2, spaceBefore=0, spaceAfter=1, textColor=INK,
-)
-body_style = ParagraphStyle(
-    "Body", fontName="FreeSans", fontSize=9.5, leading=13.5,
-    alignment=TA_JUSTIFY, textColor=INK, spaceAfter=2,
-)
-proj_style = ParagraphStyle(
-    "Proj", fontName="FreeSans", fontSize=9.5, leading=13,
-    leftIndent=12, bulletIndent=2, spaceBefore=0, spaceAfter=1, textColor=INK,
-)
-skills_style = ParagraphStyle(
-    "Skills", fontName="FreeSans", fontSize=9.5, leading=14, textColor=INK, spaceAfter=1,
-)
+# ── Europass-inspired palette ────────────────────────────────────────────────
+NAVY = colors.HexColor("#17255f")
+BLUE = colors.HexColor("#284baa")
+TEXT = colors.HexColor("#20243a")
+MUTED = colors.HexColor("#667085")
+PALE = colors.HexColor("#e9eef8")
+CYAN = colors.HexColor("#80bde2")
+LINE = colors.HexColor("#9dccec")
+WHITE = colors.white
+
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                   "public", "resume", "Muhammad-Moiz-Resume.pdf")
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+
+styles = {
+    "name": ParagraphStyle("Name", fontName="CVSans-Bold", fontSize=29,
+                           leading=31, textColor=WHITE, spaceAfter=3),
+    "title": ParagraphStyle("Title", fontName="CVSans", fontSize=13,
+                            leading=16, textColor=WHITE),
+    "contact": ParagraphStyle("Contact", fontName="CVSans", fontSize=9,
+                              leading=13.5, textColor=WHITE),
+    "contact_label": ParagraphStyle("ContactLabel", fontName="CVSans-Bold",
+                                    fontSize=9, leading=13.5, textColor=WHITE),
+    "section": ParagraphStyle("Section", fontName="CVSans", fontSize=11,
+                              leading=14, textColor=TEXT),
+    "heading": ParagraphStyle("Heading", fontName="CVSans-Bold", fontSize=10,
+                              leading=13, textColor=TEXT),
+    "body": ParagraphStyle("Body", fontName="CVSans", fontSize=9,
+                            leading=13, textColor=TEXT),
+    "small": ParagraphStyle("Small", fontName="CVSans", fontSize=8.5,
+                            leading=12, textColor=TEXT),
+}
 
 
-def section_header(title):
-    return [
-        Paragraph(f"<b>{title}</b>", section_title_style),
-        HRFlowable(width="100%", thickness=0.9, color=RULE, spaceBefore=1, spaceAfter=5),
+def bullet(text):
+    return Paragraph(f'<font color="#80bde2">●</font>&nbsp;&nbsp;{text}', styles["body"])
+
+
+def header(canvas, doc):
+    canvas.saveState()
+    w, h = A4
+    canvas.setFillColor(NAVY)
+    canvas.rect(0, h - 5.3 * cm, w, 5.3 * cm, fill=1, stroke=0)
+    canvas.setFillColor(CYAN)
+    canvas.rect(0, h - 5.3 * cm, w, 0.18 * cm, fill=1, stroke=0)
+
+    name = [Paragraph("MUHAMMAD MOIZ", styles["name"]),
+            Paragraph("UL HAQ", styles["name"]),
+            Spacer(1, 2),
+            Paragraph("Gameplay &amp; Systems Engineer", styles["title"])]
+    name_table = Table([[name]], colWidths=[11.1 * cm])
+    name_table.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                                    ("TOPPADDING", (0, 0), (-1, -1), 0),
+                                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    name_table.wrapOn(canvas, w, h)
+    name_table.drawOn(canvas, 1.55 * cm, h - 4.55 * cm)
+
+    contact_lines = [
+        "123 Placeholder Street, Abu Dhabi, UAE",
+        "moizulhaq914@gmail.com",
+        "+971 55 719 1072",
+        "Nationality: Pakistani",
+        "Remote Worldwide",
     ]
+    contact = []
+    for i, line in enumerate(contact_lines):
+        contact.append(Paragraph(line, styles["contact_label"] if i in (2, 3) else styles["contact"]))
+        if i < len(contact_lines) - 1:
+            contact.append(Spacer(1, 1))
+    contact_table = Table([[contact]], colWidths=[5.6 * cm])
+    contact_table.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                       ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                                       ("TOPPADDING", (0, 0), (-1, -1), 0),
+                                       ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    contact_table.wrapOn(canvas, w, h)
+    contact_table.drawOn(canvas, 14.15 * cm, h - 4.45 * cm)
+    canvas.restoreState()
 
 
-def experience_entry(role, company, dates, location, bullets, current=False):
-    dot = " ●" if current else ""
-    els = [
-        Paragraph(f"<b>{role}</b>{dot}", job_title_style),
-        Paragraph(f"{company}  |  {dates}  |  {location}", job_meta_style),
-    ]
-    for b in bullets:
-        els.append(Paragraph(f"•  {b}", bullet_style))
-    els.append(Spacer(1, 3))
-    return els
-
-
-def project_entry(title, category, url, desc):
-    return Paragraph(
-        f"•  <b>{title}</b> — {category}. {desc} <font color='#525252'>{url}</font>",
-        proj_style,
-    )
-
-
-# ── Build Document ──
-OUT = "/home/z/my-project/public/resume/Muhammad-Moiz-Resume.pdf"
 doc = SimpleDocTemplate(
     OUT, pagesize=A4,
-    leftMargin=1.4 * cm, rightMargin=1.4 * cm,
-    topMargin=1.3 * cm, bottomMargin=1.3 * cm,
-    title="Resume - Muhammad Moiz ul haq",
-    author="Muhammad Moiz ul haq", creator="Muhammad Moiz ul haq",
-    subject="Unreal Engine Developer / C++ — Resume",
+    leftMargin=1.55 * cm, rightMargin=1.55 * cm,
+    topMargin=6.0 * cm, bottomMargin=1.2 * cm,
+    title="Muhammad Moiz ul haq — Curriculum Vitae",
+    author="Muhammad Moiz ul haq",
+    subject="Gameplay Engineer / Unreal Engine Developer CV",
 )
 
 story = []
 
-# Header
-story.append(Paragraph("MUHAMMAD MOIZ UL HAQ", name_style))
-story.append(Paragraph("Unreal Engine Developer  //  C++", title_style))
-story.append(Paragraph(
-    "moizulhaq914@gmail.com  |  +971 55 719 1072  |  Abu Dhabi, UAE — Remote Worldwide",
-    contact_style,
-))
-story.append(HRFlowable(width="100%", thickness=1.1, color=ACCENT, spaceBefore=4, spaceAfter=2))
 
-# Summary
-story.extend(section_header("PROFESSIONAL SUMMARY"))
-story.append(Paragraph(
-    "Unreal Engine Developer with 5+ years architecting gameplay systems, multiplayer networking, "
-    "and immersive experiences in C++. Shipped titles across virtual cycling, naval combat, battle "
-    "royale, and medical training simulations. Specialised in performance-critical C++ systems, "
-    "network optimisation, and scalable architecture — consistently reducing latency, memory usage, "
-    "and frame drops while mentoring teams and elevating code quality.",
-    body_style,
-))
+def section(title, content):
+    left = Table([[Paragraph(title, styles["section"])]], colWidths=[3.3 * cm])
+    left.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0),
+                              ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+                              ("TOPPADDING", (0, 0), (-1, -1), 0),
+                              ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    right = Table([[content]], colWidths=[13.7 * cm])
+    right.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0),
+                               ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                               ("TOPPADDING", (0, 0), (-1, -1), 0),
+                               ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    row = Table([[left, right]], colWidths=[3.65 * cm, 13.45 * cm],
+                hAlign="LEFT", repeatRows=0)
+    row.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+                             ("LINEBELOW", (0, 0), (-1, -1), 0.7, LINE),
+                             ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                             ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                             ("TOPPADDING", (0, 0), (-1, -1), 7),
+                             ("BOTTOMPADDING", (0, 0), (-1, -1), 7)]))
+    story.append(row)
+
+# Objective
+objective = [
+    Paragraph("Greetings! I’m Muhammad Moiz ul haq, a gameplay engineer focused on building performance-critical systems, multiplayer experiences, and immersive products.", styles["body"]),
+    Spacer(1, 7),
+    Paragraph("With 5+ years of Unreal Engine and C++ experience, I design scalable gameplay architecture, optimize networked experiences, and mentor teams while delivering stable, engaging products across gaming, simulation, and virtual-reality environments.", styles["body"]),
+]
+section("Objective:", objective)
+
+# Education
+education = [
+    Paragraph("2019 – 2020: Unreal Engine &amp; C++ Professional Training", styles["heading"]),
+    Paragraph("Services Hospital, Lahore, Pakistan", styles["small"]),
+    Spacer(1, 5),
+]
+section("Education:", education)
 
 # Skills
-story.extend(section_header("TECHNICAL SKILLS"))
-story.append(Paragraph(
-    "<b>Languages:</b>  C / C++ (expert), Python  &nbsp;&nbsp;|&nbsp;&nbsp; "
-    "<b>Engine:</b>  Unreal Engine (5+ yrs), Blueprints, Gameplay Framework",
-    skills_style,
-))
-story.append(Paragraph(
-    "<b>Core:</b>  Multiplayer Networking, System Architecture &amp; Design, "
-    "Game Programming, Performance Profiling &amp; Memory Optimisation",
-    skills_style,
-))
-story.append(Paragraph(
-    "<b>Practices:</b>  REST API integration, UI systems, Haptic feedback, "
-    "Code refactoring &amp; modularity, Cross-functional collaboration, Mentoring",
-    skills_style,
-))
+skills = [
+    bullet("<b>Languages:</b> C / C++ (expert), Python"),
+    bullet("<b>Engine:</b> Unreal Engine 5, Blueprints, Gameplay Framework"),
+    bullet("<b>Specialisms:</b> Multiplayer networking, performance profiling, memory optimisation"),
+    bullet("<b>Practices:</b> System architecture, REST API integration, mentoring, cross-functional collaboration"),
+]
+section("Skills:", skills)
+
+# Digital skills
+section("Digital<br/>Skills:", [
+    bullet("Unreal Engine, C++, Python, Git"),
+    bullet("Multiplayer replication, profiling, optimisation"),
+    bullet("Visual Studio, Rider, Perforce, REST APIs"),
+])
+
+# Additional skills
+section("Additional<br/>Skills:", [
+    bullet("Gaming and immersive technology"),
+    bullet("Technical research and R&amp;D"),
+    bullet("Team mentoring and code review"),
+])
 
 # Experience
-story.extend(section_header("WORK EXPERIENCE"))
+experience = [
+    Paragraph("December 2025 – Present: Unreal Engine Developer, MyWhoosh, Abu Dhabi, UAE", styles["heading"]),
+    bullet("Implemented features that improve user experience and product quality on a virtual-cycling platform."),
+    bullet("Designed scalable gameplay systems aligned with production requirements."),
+    bullet("Conducted R&amp;D to improve performance, stability, and development workflows."),
+    Spacer(1, 7),
+    Paragraph("July 2024 – October 2025: Senior Unreal Engine Developer (C++), Devsinc, Lahore, Pakistan", styles["heading"]),
+    bullet("Implemented multiplayer networking solutions that reduced synchronization delays by 10%."),
+    bullet("Mentored junior developers in Unreal Engine and C++ best practices."),
+    bullet("Used performance profiling and memory optimisation to reduce memory usage by 5%."),
+    Spacer(1, 7),
+    Paragraph("December 2023 – March 2024: Unreal Engine Developer (C++), iBLOXX Studios DMCC, Dubai, UAE", styles["heading"]),
+    bullet("Developed gameplay systems and multiplayer networking, achieving a 20% session-latency reduction."),
+    bullet("Designed C++ interfaces for haptic feedback and improved code modularity."),
+    Spacer(1, 7),
+    Paragraph("June 2021 – December 2023: Unreal Engine Developer (C++), BIG IMMERSIVE, Lahore, Pakistan", styles["heading"]),
+    bullet("Developed core mechanics and refactored C++ code to improve memory management."),
+    bullet("Reduced frame-rate drops by 15% through targeted performance optimisations."),
+]
+section("Work<br/>Experience:", experience)
 
-story.extend(experience_entry(
-    "Unreal Engine Developer", "MyWhoosh", "Dec 2025 – Present", "Abu Dhabi, UAE",
-    [
-        "Implement new features to enhance overall user experience and product quality on a virtual cycling platform.",
-        "Design and architect scalable gameplay systems aligned with production requirements.",
-        "Conduct R&D to improve performance, stability, and development workflows.",
-    ], current=True,
-))
+# Projects on the next page keep the CV from becoming cramped.
+story.append(PageBreak())
+projects = [
+    Paragraph("MyWhoosh — Virtual Cycling Platform", styles["heading"]),
+    bullet("Indoor racing, training, and events built with Unreal Engine."),
+    Spacer(1, 7),
+    Paragraph("Maelstrom — Online Multiplayer Naval Combat", styles["heading"]),
+    bullet("Grim-fantasy naval combat with free-for-all and team matches."),
+    Spacer(1, 7),
+    Paragraph("StrayShot — Battle Royale Shooter", styles["heading"]),
+    bullet("Third-person battle royale designed for solo and squad play."),
+    Spacer(1, 7),
+    Paragraph("OZ — Sports Simulation", styles["heading"]),
+    bullet("Contributed C++ gameplay features that improved real-time responsiveness by 25%."),
+]
+section("Selected<br/>Projects:", projects)
 
-story.extend(experience_entry(
-    "Sr. Unreal Engine Developer (C++)", "Devsinc", "Jul 2024 – Oct 2025", "Lahore, Pakistan",
-    [
-        "Implemented complex multiplayer networking solutions in C++ that reduced synchronization delays by 10%.",
-        "Mentored junior developers on Unreal Engine and C++ best practices, boosting team productivity.",
-        "Conducted performance profiling and memory optimisation, reducing memory usage by 5%.",
-    ],
-))
+story.append(Spacer(1, 12))
+story.append(Paragraph("This CV is intentionally clean and ATS-readable, with a Europass-inspired two-column structure.", styles["small"]))
 
-story.extend(experience_entry(
-    "Unreal Engine Developer (C++)", "iBLOXX Studios DMCC", "Dec 2023 – Mar 2024", "Dubai, UAE",
-    [
-        "Developed C++ gameplay systems improving player-interaction realism; achieved a 20% reduction in session latency through optimised network handling.",
-        "Designed C++ interfaces for haptic feedback systems, increasing player engagement.",
-        "Refined existing C++ code for modularity, reducing bugs and accelerating future development.",
-    ],
-))
-
-story.extend(experience_entry(
-    "Unreal Engine Developer (C++)", "BIG IMMERSIVE", "Jun 2021 – Dec 2023", "Lahore, Pakistan",
-    [
-        "Developed core mechanics in C++ improving player retention through enhanced realism.",
-        "Refactored C++ code to optimise memory management, reducing load times and improving performance.",
-        "Reduced frame-rate drops by 15% through targeted C++ performance optimisations.",
-    ],
-))
-
-story.extend(experience_entry(
-    "Jr. Unreal Engine Developer (C++)", "OZ", "Dec 2020 – Jun 2021", "Lahore, Pakistan",
-    [
-        "Contributed to C++ gameplay features for sports simulations, enhancing real-time player responsiveness by 25%.",
-        "Implemented UI features in C++ within Unreal Engine, improving user satisfaction.",
-    ],
-))
-
-story.extend(experience_entry(
-    "Jr. Unreal Engine Developer (C++)", "Services Hospital", "Oct 2019 – Sep 2020", "Lahore, Pakistan",
-    [
-        "Built a desktop medical-training app in Unreal Engine helping house-job doctors practise on virtual patients.",
-        "Developed a doctor-inventory system and environment interaction (pick/move objects).",
-        "Built the full application UI and integrated in-house REST APIs to train and examine doctors.",
-    ],
-))
-
-# Selected Projects
-story.extend(section_header("SELECTED PROJECTS"))
-story.append(project_entry(
-    "MyWhoosh", "Virtual Cycling Platform",
-    "mywhoosh.com", "Indoor racing, training, and events built on Unreal Engine.",
-))
-story.append(project_entry(
-    "Maelstrom", "Online Multiplayer Naval Combat",
-    "store.steampowered.com", "Grim-fantasy naval combat — captain Orc, Dwarf, or Human warships; FFA & team matches.",
-))
-story.append(project_entry(
-    "StrayShot", "Third-Person Battle Royale Shooter",
-    "strayshot.game", "Fast-paced TPS battle royale with high-quality graphics; solo & squad play.",
-))
-story.append(project_entry(
-    "Virtua Art Gallery & Fancave", "Interactive Virtual Experiences",
-    "fab.com", "Customisable digital-collectible Fancave and exclusive Virtua Art Gallery built in Unreal Engine.",
-))
-
-doc.build(story)
-size = os.path.getsize(OUT)
-print(f"OK -> {OUT}  ({size/1024:.1f} KB)")
+doc.build(story, onFirstPage=header, onLaterPages=header)
+print(f"OK -> {OUT}  ({os.path.getsize(OUT) / 1024:.1f} KB)")
