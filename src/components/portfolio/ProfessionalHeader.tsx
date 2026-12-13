@@ -16,18 +16,15 @@ export function ProfessionalHeader() {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
         <a
           href="#top"
-          className="flex items-center gap-3 font-sans font-semibold text-foreground"
+          className="max-w-[13rem] truncate text-sm font-semibold text-foreground sm:max-w-none sm:text-base"
           aria-label="Go to top"
           onClick={() => setOpen(false)}
         >
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">
-            {PROFILE.monogram}
-          </span>
-          <span className="hidden sm:inline">{PROFILE.name}</span>
+          {PROFILE.name}
         </a>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
@@ -35,7 +32,7 @@ export function ProfessionalHeader() {
             <a
               key={id}
               href={`#${id}`}
-              className="rounded-lg px-3 py-2 font-sans text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {label}
             </a>

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Mail, Phone, MapPin, Send, Github, Linkedin, Twitter, Globe, Download, Printer } from "lucide-react";
+import { Mail, Phone, MapPin, Send, Github, Linkedin, Twitter, Globe } from "lucide-react";
 import { SectionTitle } from "./About";
 import { PROFILE, type SocialLink } from "@/lib/portfolio-data";
 import { downloadGeneratedCv } from "@/lib/cv-pdf";
@@ -39,26 +39,22 @@ export function Contact() {
     return () => document.removeEventListener("click", routeCvDownload, true);
   }, []);
 
-  const downloadCv = () => {
-    downloadGeneratedCv();
-  };
-
   return (
     <section id="contact" className="mx-auto max-w-6xl px-4 py-20 md:px-6">
-      <SectionTitle index="06" title="CONTACT" accent="magenta" />
+      <SectionTitle title="Contact" />
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="h-full">
-          <div className="neon-border-magenta relative h-full overflow-hidden bg-card/70 p-6 backdrop-blur-sm">
+          <div className="h-full rounded-xl border border-border bg-card p-6">
             <h3 className="font-sans text-xl font-semibold text-foreground">Let&apos;s connect</h3>
-            <p className="mt-3 font-retro text-base text-foreground/80">
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
               Open to remote roles worldwide and project collaborations. Drop a line — I read every message.
             </p>
 
             <div className="mt-6 space-y-3">
-              <ContactRow icon={<Mail size={16} />} label="Email" value={PROFILE.email} href={`mailto:${PROFILE.email}`} color="var(--neon-amber)" />
-              <ContactRow icon={<Phone size={16} />} label="Phone" value={PROFILE.phone} href={`tel:${PROFILE.phone.replace(/\s/g, "")}`} color="var(--neon-green)" />
-              <ContactRow icon={<MapPin size={16} />} label="Location" value={PROFILE.location} color="var(--neon-magenta)" />
+              <ContactRow icon={<Mail size={16} />} label="Email" value={PROFILE.email} href={`mailto:${PROFILE.email}`} />
+              <ContactRow icon={<Phone size={16} />} label="Phone" value={PROFILE.phone} href={`tel:${PROFILE.phone.replace(/\s/g, "")}`} />
+              <ContactRow icon={<MapPin size={16} />} label="Location" value={PROFILE.location} />
             </div>
 
             {PROFILE.links.length > 0 && (
@@ -71,7 +67,7 @@ export function Contact() {
                     rel="noopener noreferrer"
                     aria-label={social.label}
                     title={`${social.label}${social.handle ? ` · ${social.handle}` : ""}`}
-                    className="grid h-10 w-10 place-items-center border border-[color-mix(in_oklch,var(--neon-amber)_35%,transparent)] text-foreground/70 transition-all hover:border-[color-mix(in_oklch,var(--neon-amber)_70%,transparent)] hover:text-neon-amber"
+                    className="grid h-10 w-10 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                   >
                     {LINK_ICON[social.platform] ?? <Globe size={16} />}
                   </a>
@@ -79,37 +75,22 @@ export function Contact() {
               </div>
             )}
 
-            <div className="mt-5 border border-[color-mix(in_oklch,var(--neon-green)_35%,transparent)] bg-[color-mix(in_oklch,var(--neon-green)_6%,transparent)] p-3">
-              <div className="mb-2 flex items-center gap-1.5 font-pixel text-[11px] text-[var(--neon-green)]">
-                <Printer size={14} /> Resume
-              </div>
-              <button
-                type="button"
-                onClick={downloadCv}
-                className="group flex w-full items-center justify-center gap-2 border border-[color-mix(in_oklch,var(--neon-green)_60%,transparent)] bg-[color-mix(in_oklch,var(--neon-green)_14%,transparent)] py-2.5 font-pixel text-[11px] neon-green transition-all hover:bg-[color-mix(in_oklch,var(--neon-green)_24%,transparent)]"
-              >
-                <Download size={15} /> Download my CV (PDF)
-              </button>
-              <p className="mt-2 text-center font-retro text-[10px] text-muted-foreground">
-                generates a fresh Europass-style CV from current portfolio data
-              </p>
-            </div>
           </div>
         </div>
 
         <div className="h-full">
-          <form className="neon-border-amber h-full bg-card/70 p-6 backdrop-blur-sm" action={`mailto:${PROFILE.email}`} method="post" encType="text/plain">
+          <form className="h-full rounded-xl border border-border bg-card p-6" action={`mailto:${PROFILE.email}`} method="post" encType="text/plain">
             <h3 className="font-sans text-xl font-semibold text-foreground">Send a message</h3>
-            <label htmlFor="contact-email" className="mt-4 block font-sans text-sm font-medium text-muted-foreground">Your email</label>
-            <input id="contact-email" type="email" name="from" required placeholder="you@domain.com" className="mt-1 w-full border border-border bg-background px-3 py-2 font-sans text-base text-foreground outline-none focus:border-primary" />
-            <label htmlFor="contact-subject" className="mt-4 block font-sans text-sm font-medium text-muted-foreground">Subject</label>
-            <input id="contact-subject" type="text" name="subject" required placeholder="Project / role / collaboration" className="mt-1 w-full border border-border bg-background px-3 py-2 font-sans text-base text-foreground outline-none focus:border-primary" />
-            <label htmlFor="contact-message" className="mt-4 block font-sans text-sm font-medium text-muted-foreground">Message</label>
-            <textarea id="contact-message" name="body" required rows={5} placeholder="Tell me about the opportunity…" className="mt-1 w-full resize-none border border-border bg-background px-3 py-2 font-sans text-base text-foreground outline-none focus:border-primary" />
-            <button type="submit" className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-2.5 font-sans text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+            <label htmlFor="contact-email" className="mt-4 block text-sm font-medium text-foreground">Your email</label>
+            <input id="contact-email" type="email" name="from" required placeholder="you@domain.com" className="mt-1 min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-base text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <label htmlFor="contact-subject" className="mt-4 block text-sm font-medium text-foreground">Subject</label>
+            <input id="contact-subject" type="text" name="subject" required placeholder="Project / role / collaboration" className="mt-1 min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-base text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <label htmlFor="contact-message" className="mt-4 block text-sm font-medium text-foreground">Message</label>
+            <textarea id="contact-message" name="body" required rows={5} placeholder="Tell me about the opportunity…" className="mt-1 w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-base text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <button type="submit" className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
               <Send size={15} /> Send message
             </button>
-            <p className="mt-2 text-center font-retro text-[11px] text-muted-foreground">opens your email client</p>
+            <p className="mt-2 text-center text-xs text-muted-foreground">This opens your email app.</p>
           </form>
         </div>
       </div>
@@ -117,23 +98,22 @@ export function Contact() {
   );
 }
 
-function ContactRow({ icon, label, value, href, color }: {
+function ContactRow({ icon, label, value, href }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   href?: string;
-  color: string;
 }) {
   const inner = (
-    <div className="flex items-center gap-3 border border-[color-mix(in_oklch,var(--neon-amber)_25%,transparent)] bg-background/40 px-3 py-2.5 transition-all hover:border-[color-mix(in_oklch,var(--neon-amber)_55%,transparent)]" style={{ borderColor: `color-mix(in oklch, ${color} 35%, transparent)` }}>
-      <span className="grid h-9 w-9 shrink-0 place-items-center border" style={{ borderColor: `color-mix(in oklch, ${color} 55%, transparent)`, color, textShadow: `0 0 6px color-mix(in oklch, ${color} 70%, transparent)` }}>
+    <div className="flex items-center gap-3 rounded-lg border border-border px-3 py-2.5">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground">
         {icon}
       </span>
       <div className="min-w-0">
-        <div className="font-retro text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-        <div className="truncate font-retro text-base text-foreground">{value}</div>
+        <div className="text-xs text-muted-foreground">{label}</div>
+        <div className="truncate text-sm font-medium text-foreground">{value}</div>
       </div>
     </div>
   );
-  return href ? <a href={href} className="block">{inner}</a> : inner;
+  return href ? <a href={href} className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{inner}</a> : inner;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
   ExternalLink,
@@ -9,54 +8,17 @@ import {
   Store,
   ShoppingBag,
   Globe,
-  Gamepad2,
-  Palette,
-  Wrench,
   Check,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import { PROJECTS, type Project } from "@/lib/portfolio-data";
-import { cn } from "@/lib/utils";
-
-const accentClass: Record<
-  Project["accent"],
-  { border: string; text: string; glow: string }
-> = {
-  amber: {
-    border: "neon-border-amber",
-    text: "neon-amber",
-    glow: "var(--neon-amber)",
-  },
-  orange: {
-    border: "neon-border-orange",
-    text: "neon-orange",
-    glow: "var(--neon-orange)",
-  },
-  magenta: {
-    border: "neon-border-magenta",
-    text: "neon-magenta",
-    glow: "var(--neon-magenta)",
-  },
-  green: {
-    border: "neon-border-green",
-    text: "neon-green",
-    glow: "var(--neon-green)",
-  },
-};
 
 const kindMeta: Record<Project["kind"], { icon: React.ReactNode; label: string }> = {
-  site: { icon: <Globe size={12} />, label: "WEBSITE" },
-  store: { icon: <Store size={12} />, label: "STEAM" },
-  marketplace: { icon: <ShoppingBag size={12} />, label: "MARKETPLACE" },
-  video: { icon: <Youtube size={12} />, label: "YOUTUBE" },
-};
-
-const catIcon: Record<Project["category"], React.ReactNode> = {
-  Game: <Gamepad2 size={14} />,
-  Experience: <Palette size={14} />,
-  Video: <Youtube size={14} />,
-  Tool: <Wrench size={14} />,
+  site: { icon: <Globe size={14} />, label: "Website" },
+  store: { icon: <Store size={14} />, label: "Store" },
+  marketplace: { icon: <ShoppingBag size={14} />, label: "Marketplace" },
+  video: { icon: <Youtube size={14} />, label: "Video" },
 };
 
 /** Extract a YouTube video ID from common URL forms (youtu.be/ID, watch?v=ID). */
@@ -67,7 +29,7 @@ function youtubeId(url: string): string | null {
 
 type OpenState = { project: Project } | null;
 
-// Module-level open state so any caller (card, terminal) can open the modal.
+// Module-level handler lets project cards open the modal.
 let openFn: ((p: Project) => void) | null = null;
 export function openProjectModal(p: Project) {
   openFn?.(p);
@@ -81,7 +43,7 @@ export function ProjectModal() {
     setState(null);
   }, []);
 
-  // Register the open handler for external callers (terminal, card buttons).
+  // Register the open handler for project cards.
   React.useEffect(() => {
     openFn = open;
     return () => {
@@ -125,76 +87,62 @@ export function ProjectModal() {
   }, [state, close, goRelative]);
 
   const project = state?.project;
-  const a = project ? accentClass[project.accent] : null;
   const ytId = project ? youtubeId(project.url) : null;
   const currentIndex = project
     ? PROJECTS.findIndex((p) => p.id === project.id)
     : -1;
 
-  return (
-    <AnimatePresence>
-      {project && a && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+  return project ? (
+        <div
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-foreground/35 p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) close();
           }}
         >
-          <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 300, damping: 28 }}
-            className={cn(
-              "term-in relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden bg-[oklch(0.1_0.025_55)]",
-              a.border,
-            )}
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+            className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl"
           >
-            {/* Title bar */}
-            <div className="flex items-center justify-between border-b border-[color-mix(in_oklch,var(--ring)_30%,transparent)] bg-[oklch(0.13_0.03_55)] px-4 py-2.5">
-              <div className="flex items-center gap-2 font-pixel text-[11px] text-primary">
-                {catIcon[project.category]}
-                <span className="opacity-60">{"//"} DETAIL</span>
-                <span className="truncate max-w-[40vw]">{project.title.toUpperCase()}</span>
+            <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
+              <div className="min-w-0">
+                <p className="text-sm text-muted-foreground">{project.category} project</p>
+                <h2 id="project-modal-title" className="truncate text-lg font-semibold text-foreground">
+                  {project.title}
+                </h2>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   onClick={() => goRelative(-1)}
                   aria-label="Previous project"
-                  title="Previous (←)"
-                  className="grid h-6 w-6 place-items-center border border-[color-mix(in_oklch,var(--ring)_40%,transparent)] text-primary transition-colors hover:bg-[color-mix(in_oklch,var(--ring)_18%,transparent)]"
+                  className="grid h-9 w-9 place-items-center rounded-lg border border-border text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <ChevronLeft size={13} />
+                  <ChevronLeft size={17} />
                 </button>
-                <span className="font-retro text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {currentIndex + 1}/{PROJECTS.length}
                 </span>
                 <button
                   onClick={() => goRelative(1)}
                   aria-label="Next project"
-                  title="Next (→)"
-                  className="grid h-6 w-6 place-items-center border border-[color-mix(in_oklch,var(--ring)_40%,transparent)] text-primary transition-colors hover:bg-[color-mix(in_oklch,var(--ring)_18%,transparent)]"
+                  className="grid h-9 w-9 place-items-center rounded-lg border border-border text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <ChevronRight size={13} />
+                  <ChevronRight size={17} />
                 </button>
                 <button
                   onClick={close}
                   aria-label="Close detail"
-                  className="ml-1 grid h-6 w-6 place-items-center border border-[color-mix(in_oklch,var(--ring)_40%,transparent)] text-primary transition-colors hover:bg-[color-mix(in_oklch,var(--ring)_18%,transparent)]"
+                  className="ml-1 grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <X size={12} />
+                  <X size={17} />
                 </button>
               </div>
             </div>
 
-            {/* Scrollable body */}
             <div className="flex-1 overflow-y-auto p-5">
-              {/* Media: YouTube embed for video projects, monogram banner otherwise */}
               {ytId ? (
-                <div className="relative aspect-video w-full overflow-hidden border border-[color-mix(in_oklch,var(--ring)_40%,transparent)] bg-black">
+                <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
                   <iframe
                     src={`https://www.youtube-nocookie.com/embed/${ytId}?rel=0`}
                     title={`${project.title} — YouTube embed`}
@@ -206,44 +154,10 @@ export function ProjectModal() {
                 </div>
               ) : (
                 <div
-                  className="relative flex aspect-video w-full items-center justify-center overflow-hidden border"
-                  style={{
-                    borderColor: `color-mix(in oklch, ${a.glow} 45%, transparent)`,
-                    background: `radial-gradient(ellipse at center, color-mix(in oklch, ${a.glow} 16%, transparent), transparent 70%)`,
-                  }}
+                  className="flex aspect-video w-full items-center justify-center rounded-lg bg-secondary"
                 >
-                  {/* big monogram */}
-                  <div
-                    className="scene-3d"
-                    aria-hidden
-                  >
-                    <div className="preserve-3d">
-                      <span
-                        className="font-pixel text-6xl"
-                        style={{
-                          color: a.glow,
-                          textShadow: `0 0 12px color-mix(in oklch, ${a.glow} 70%, transparent), 0 0 32px color-mix(in oklch, ${a.glow} 45%, transparent)`,
-                          transform: "translateZ(20px)",
-                        }}
-                      >
-                        {project.initials}
-                      </span>
-                    </div>
-                  </div>
-                  {/* faux scanlines on the banner */}
-                  <div
-                    className="pointer-events-none absolute inset-0 opacity-30"
-                    style={{
-                      background:
-                        "repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,0.3) 3px, rgba(0,0,0,0.3) 4px)",
-                    }}
-                  />
-                  <div
-                    className="absolute bottom-2 left-2 flex items-center gap-1 font-retro text-[10px]"
-                    style={{ color: a.glow }}
-                  >
-                    {kindMeta[project.kind].icon}
-                    {kindMeta[project.kind].label}
+                  <div className="text-5xl font-semibold tracking-tight text-primary" aria-hidden="true">
+                    {project.initials}
                   </div>
                 </div>
               )}
@@ -251,34 +165,15 @@ export function ProjectModal() {
               {/* Heading + meta */}
               <div className="mt-4 flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-pixel text-sm text-foreground">
-                    {project.title}
-                  </h3>
-                  <div
-                    className={cn(
-                      "mt-1 flex items-center gap-2 font-retro text-xs",
-                      a.text,
-                    )}
-                  >
-                    {catIcon[project.category]}
-                    {project.category.toUpperCase()}
-                    <span className="text-muted-foreground">{"//"}</span>
+                  <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                     {kindMeta[project.kind].icon}
                     {kindMeta[project.kind].label}
                   </div>
                 </div>
-                <span
-                  className="border px-2 py-0.5 font-retro text-[10px] text-muted-foreground"
-                  style={{
-                    borderColor: `color-mix(in oklch, ${a.glow} 35%, transparent)`,
-                  }}
-                >
-                  ID: {project.id}
-                </span>
               </div>
 
               {/* Description */}
-              <p className="mt-3 font-retro text-base leading-relaxed text-foreground/90">
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                 {project.description}
               </p>
 
@@ -288,12 +183,9 @@ export function ProjectModal() {
                   {project.details.map((d, i) => (
                     <li
                       key={i}
-                      className="flex gap-2 font-retro text-base text-foreground/85"
+                      className="flex gap-2 text-sm leading-relaxed text-muted-foreground"
                     >
-                      <Check
-                        size={14}
-                        className={cn("mt-1 shrink-0", a.text)}
-                      />
+                      <Check size={15} className="mt-0.5 shrink-0 text-primary" />
                       <span>{d}</span>
                     </li>
                   ))}
@@ -305,52 +197,30 @@ export function ProjectModal() {
                 {project.tags.map((t) => (
                   <span
                     key={t}
-                    className="border px-1.5 py-0.5 font-retro text-[10px] text-muted-foreground"
-                    style={{
-                      borderColor: `color-mix(in oklch, ${a.glow} 30%, transparent)`,
-                    }}
+                    className="rounded-full bg-secondary px-2.5 py-1 text-xs text-secondary-foreground"
                   >
-                    #{t}
+                    {t}
                   </span>
                 ))}
               </div>
 
               {/* URL + open button */}
-              <div className="mt-5 border-t border-[color-mix(in_oklch,var(--ring)_25%,transparent)] pt-4">
-                <div className="mb-2 font-retro text-[10px] uppercase tracking-wider text-muted-foreground">
-                  LINK
-                </div>
-                <div className="flex items-center gap-2">
-                  <code className="flex-1 truncate border border-[color-mix(in_oklch,var(--ring)_25%,transparent)] bg-background/60 px-2 py-1.5 font-retro text-xs text-foreground/80">
-                    {project.url}
-                  </code>
+              <div className="mt-5 border-t border-border pt-4">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm text-muted-foreground">Project link</span>
                   <a
                     href={project.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={cn(
-                      "group flex items-center gap-2 border px-3 py-1.5 font-pixel text-[11px] transition-all hover:translate-x-0.5",
-                      a.border,
-                      a.text,
-                    )}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
-                    OPEN
-                    <ExternalLink
-                      size={12}
-                      className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
+                    Visit project <ExternalLink size={15} />
                   </a>
                 </div>
               </div>
             </div>
 
-            {/* footer hint */}
-            <div className="border-t border-[color-mix(in_oklch,var(--ring)_25%,transparent)] bg-[oklch(0.12_0.025_55)] px-4 py-2 text-center font-retro text-[10px] text-muted-foreground">
-              <kbd className="text-primary/70">←</kbd> / <kbd className="text-primary/70">→</kbd> navigate · <kbd className="text-primary/70">ESC</kbd> close · click outside to dismiss
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+          </section>
+        </div>
+  ) : null;
 }
