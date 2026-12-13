@@ -1,11 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Terminal } from "lucide-react";
-import { Tilt3D } from "./Tilt3D";
+import { BriefcaseBusiness, CheckCircle2 } from "lucide-react";
 import { PROFILE } from "@/lib/portfolio-data";
 
-const MARQUEE = [
+const SPECIALTIES = [
   "UNREAL ENGINE",
   "C++",
   "MULTIPLAYER NETWORKING",
@@ -22,14 +21,13 @@ export function About() {
       <SectionTitle index="01" title="ABOUT" accent="amber" />
 
       <div className="grid gap-6 md:grid-cols-5">
-        {/* Bio panel — 3D tilt */}
+        {/* Professional profile */}
         <div className="md:col-span-3">
-          <Tilt3D max={8} className="h-full">
-            <div className="neon-border-amber relative h-full overflow-hidden bg-card/70 p-6 backdrop-blur-sm">
-              <div className="mb-3 flex items-center gap-2 font-pixel text-[11px] neon-amber">
-                <Terminal size={12} /> {"// BIO.LOG"}
+            <div className="neon-border-amber relative h-full overflow-hidden bg-card/70 p-7 backdrop-blur-sm">
+              <div className="mb-3 flex items-center gap-2 font-sans text-sm font-semibold text-primary">
+                <BriefcaseBusiness size={16} /> Professional profile
               </div>
-              <div className="space-y-4 font-retro text-lg leading-relaxed text-foreground/90">
+              <div className="space-y-4 font-sans text-base leading-relaxed text-foreground/90">
                 {PROFILE.bio.map((p, i) => (
                   <motion.p
                     key={i}
@@ -38,7 +36,7 @@ export function About() {
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.1 }}
                   >
-                    <span className="neon-green">{">"}</span> {p}
+                    {p}
                   </motion.p>
                 ))}
               </div>
@@ -46,59 +44,49 @@ export function About() {
                 {["Abu Dhabi", "Remote", "C++", "Unreal 5"].map((t) => (
                   <span
                     key={t}
-                    className="border border-[color-mix(in_oklch,var(--neon-green)_40%,transparent)] px-2 py-0.5 font-retro text-xs neon-green"
+                    className="rounded-full bg-secondary px-3 py-1 font-sans text-sm text-secondary-foreground"
                   >
-                    [{t}]
+                    {t}
                   </span>
                 ))}
               </div>
               <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[color-mix(in_oklch,var(--neon-amber)_15%,transparent)] blur-2xl" />
             </div>
-          </Tilt3D>
         </div>
 
-        {/* Terminal card */}
+        {/* Recruiter-ready summary */}
         <div className="md:col-span-2">
-          <Tilt3D max={12} className="h-full">
-            <div className="neon-border-green h-full bg-[oklch(0.1_0.02_55)] p-5 font-retro">
-              <div className="mb-3 flex gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[var(--neon-magenta)]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[var(--neon-amber)]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[var(--neon-green)]" />
-              </div>
-              <pre className="whitespace-pre-wrap text-sm leading-snug text-foreground/90">
-{`> whoami
-${PROFILE.name}
-> role
-Unreal Engine Developer
-> stack
-C/C++ | Unreal | Python
-> focus
-multiplayer · perf · systems
-> status
-[ONLINE] open to remote`}
-              </pre>
-              <div className="mt-3 font-retro text-xs neon-green blink-cursor">
-                ready for input
-              </div>
+          <div className="neon-border-green h-full bg-card/70 p-6">
+            <h3 className="font-sans text-lg font-semibold text-foreground">At a glance</h3>
+            <div className="mt-5 space-y-4">
+              {[
+                ["Role", PROFILE.role],
+                ["Core skills", PROFILE.stack],
+                ["Focus", PROFILE.focus],
+                ["Availability", "Open to remote opportunities"],
+              ].map(([label, value]) => (
+                <div key={label} className="flex gap-3">
+                  <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-primary" />
+                  <div>
+                    <div className="font-sans text-sm font-medium text-muted-foreground">{label}</div>
+                    <div className="mt-0.5 font-sans text-sm font-medium text-foreground">{value}</div>
+                  </div>
+                </div>
+              ))}
             </div>
-          </Tilt3D>
+          </div>
         </div>
       </div>
 
-      {/* Marquee */}
-      <div className="relative mt-10 overflow-hidden border-y border-[color-mix(in_oklch,var(--neon-amber)_25%,transparent)] py-3">
-        <div className="marquee">
-          {[...MARQUEE, ...MARQUEE].map((m, i) => (
-            <span
-              key={i}
-              className="mx-6 font-pixel text-xs neon-amber"
-            >
-              {m}
-              <span className="ml-6 neon-magenta">◆</span>
-            </span>
-          ))}
-        </div>
+      <div className="mt-8 flex flex-wrap gap-2" aria-label="Specialties">
+        {SPECIALTIES.map((specialty) => (
+          <span
+            key={specialty}
+            className="rounded-full border border-border bg-card px-3 py-1.5 font-sans text-sm text-muted-foreground"
+          >
+            {specialty}
+          </span>
+        ))}
       </div>
     </section>
   );
@@ -124,9 +112,8 @@ export function SectionTitle({
   return (
     <div className="mb-8 flex items-end justify-between gap-4">
       <div>
-        <div className={`font-pixel text-[11px] opacity-70 ${color}`}>SECTION_{index}</div>
+        <div className={`font-pixel text-xs font-medium opacity-70 ${color}`}>{index}</div>
         <h2 className={`mt-2 font-pixel text-xl ${color} sm:text-2xl`}>
-          <span className="mr-2 opacity-50">{">"}</span>
           {title}
         </h2>
       </div>

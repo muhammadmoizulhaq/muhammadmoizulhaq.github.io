@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import { SectionTitle } from "./About";
-import { Tilt3D } from "./Tilt3D";
 import { SKILLS, type Skill } from "@/lib/portfolio-data";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +19,6 @@ export function Skills() {
 
       <div className="grid gap-5 md:grid-cols-2">
         {SKILLS.map((s, i) => {
-          const c = accent[s.accent];
           return (
             <motion.div
               key={s.name}
@@ -29,51 +27,28 @@ export function Skills() {
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: i * 0.06 }}
             >
-              <Tilt3D max={7} className="h-full">
-                <div className="relative h-full overflow-hidden border border-[color-mix(in_oklch,var(--neon-green)_30%,transparent)] bg-card/70 p-5 backdrop-blur-sm">
+                <div className="relative h-full overflow-hidden rounded-xl border border-border bg-card p-5 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <span className="font-pixel text-xs text-foreground">{s.name}</span>
+                    <span className="font-sans text-base font-semibold text-foreground">{s.name}</span>
                     <span
-                      className="font-pixel text-sm"
-                      style={{ color: c, textShadow: `0 0 6px color-mix(in oklch, ${c} 70%, transparent)` }}
+                      className="font-sans text-sm font-medium text-muted-foreground"
                     >
-                      {s.level}%
+                      {s.level >= 90 ? "Expert" : s.level >= 80 ? "Advanced" : "Proficient"}
                     </span>
                   </div>
 
-                  {/* segmented retro bar */}
-                  <div className="mt-4 flex gap-1">
-                    {Array.from({ length: 20 }).map((_, seg) => {
-                      const filled = (seg / 20) * 100 < s.level;
-                      return (
-                        <div
-                          key={seg}
-                          className="h-3 flex-1 transition-colors"
-                          style={{
-                            background: filled
-                              ? c
-                              : "color-mix(in oklch, var(--foreground) 8%, transparent)",
-                            boxShadow: filled
-                              ? `0 0 6px color-mix(in oklch, ${c} 60%, transparent)`
-                              : "none",
-                            opacity: filled ? 0.9 : 1,
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
-
-                  <div className="mt-3 font-retro text-xs text-muted-foreground">
-                    <span className="neon-green">{">"}</span>{" "}
-                    {s.level >= 90 ? "EXPERT" : s.level >= 80 ? "ADVANCED" : "PROFICIENT"}
-                  </div>
-
                   <div
-                    className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl"
-                    style={{ background: `color-mix(in oklch, ${c} 20%, transparent)` }}
-                  />
+                    className="mt-4 h-2 overflow-hidden rounded-full bg-secondary"
+                    role="progressbar"
+                    aria-label={`${s.name} proficiency`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={s.level}
+                  >
+                    <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${s.level}%` }} />
+                  </div>
+
                 </div>
-              </Tilt3D>
             </motion.div>
           );
         })}

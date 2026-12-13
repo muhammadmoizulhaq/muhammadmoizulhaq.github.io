@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { PROJECTS, type Project } from "@/lib/portfolio-data";
 import { cn } from "@/lib/utils";
-import { useSound } from "@/hooks/use-sound";
 
 const accentClass: Record<
   Project["accent"],
@@ -76,19 +75,11 @@ export function openProjectModal(p: Project) {
 
 export function ProjectModal() {
   const [state, setState] = React.useState<OpenState>(null);
-  const { play } = useSound();
 
-  const open = React.useCallback(
-    (p: Project) => {
-      setState({ project: p });
-      play("open");
-    },
-    [play],
-  );
+  const open = React.useCallback((p: Project) => setState({ project: p }), []);
   const close = React.useCallback(() => {
     setState(null);
-    play("close");
-  }, [play]);
+  }, []);
 
   // Register the open handler for external callers (terminal, card buttons).
   React.useEffect(() => {
@@ -106,11 +97,10 @@ export function ProjectModal() {
         const idx = PROJECTS.findIndex((p) => p.id === cur.project.id);
         if (idx < 0) return cur;
         const next = PROJECTS[(idx + delta + PROJECTS.length) % PROJECTS.length];
-        play("nav");
         return { project: next };
       });
     },
-    [play],
+    [],
   );
 
   React.useEffect(() => {
@@ -173,7 +163,6 @@ export function ProjectModal() {
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => goRelative(-1)}
-                  onMouseEnter={() => play("hover")}
                   aria-label="Previous project"
                   title="Previous (←)"
                   className="grid h-6 w-6 place-items-center border border-[color-mix(in_oklch,var(--ring)_40%,transparent)] text-primary transition-colors hover:bg-[color-mix(in_oklch,var(--ring)_18%,transparent)]"
@@ -185,7 +174,6 @@ export function ProjectModal() {
                 </span>
                 <button
                   onClick={() => goRelative(1)}
-                  onMouseEnter={() => play("hover")}
                   aria-label="Next project"
                   title="Next (→)"
                   className="grid h-6 w-6 place-items-center border border-[color-mix(in_oklch,var(--ring)_40%,transparent)] text-primary transition-colors hover:bg-[color-mix(in_oklch,var(--ring)_18%,transparent)]"
@@ -194,7 +182,6 @@ export function ProjectModal() {
                 </button>
                 <button
                   onClick={close}
-                  onMouseEnter={() => play("hover")}
                   aria-label="Close detail"
                   className="ml-1 grid h-6 w-6 place-items-center border border-[color-mix(in_oklch,var(--ring)_40%,transparent)] text-primary transition-colors hover:bg-[color-mix(in_oklch,var(--ring)_18%,transparent)]"
                 >
@@ -341,7 +328,6 @@ export function ProjectModal() {
                     href={project.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onMouseEnter={() => play("hover")}
                     className={cn(
                       "group flex items-center gap-2 border px-3 py-1.5 font-pixel text-[11px] transition-all hover:translate-x-0.5",
                       a.border,

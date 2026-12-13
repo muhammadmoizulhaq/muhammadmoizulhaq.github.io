@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import { Briefcase, MapPin, Calendar, Check } from "lucide-react";
-import { Tilt3D } from "./Tilt3D";
 import { SectionTitle } from "./About";
 import { EXPERIENCES, type Experience } from "@/lib/portfolio-data";
 import { cn } from "@/lib/utils";
@@ -64,7 +63,7 @@ export function Experience() {
                   transition={{ duration: 0.5 }}
                   className={cn(left ? "md:col-start-1" : "md:col-start-2")}
                 >
-                  <Tilt3D max={9} className="h-full">
+                  <div className="h-full">
                     <div className={cn("relative h-full p-5 backdrop-blur-sm", a.border, "bg-card/70")}>
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
@@ -100,7 +99,7 @@ export function Experience() {
                         ))}
                       </ul>
                     </div>
-                  </Tilt3D>
+                  </div>
                 </motion.div>
               </div>
             );

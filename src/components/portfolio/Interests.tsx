@@ -3,7 +3,6 @@
 import { motion } from "framer-motion";
 import { Gamepad2, Leaf, Scroll, Globe, Newspaper } from "lucide-react";
 import { SectionTitle } from "./About";
-import { Tilt3D } from "./Tilt3D";
 import { INTERESTS } from "@/lib/portfolio-data";
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -31,7 +30,7 @@ export function Interests() {
               viewport={{ once: true }}
               transition={{ duration: 0.35, delay: i * 0.06 }}
             >
-              <Tilt3D max={18} className="h-full">
+              <div className="h-full">
                 <div
                   className="flex h-full flex-col items-center gap-3 border bg-card/70 p-5 text-center backdrop-blur-sm"
                   style={{
@@ -57,7 +56,7 @@ export function Interests() {
                     {it.name.toUpperCase()}
                   </div>
                 </div>
-              </Tilt3D>
+              </div>
             </motion.div>
           );
         })}

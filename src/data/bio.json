@@ -7,7 +7,7 @@
     "full": "MUHAMMAD MOIZ UL HAQ"
   },
   "monogram": "MM",
-  "title": "Gameplay Engineer // Unreal Engine Developer",
+  "title": "Gameplay Engineer | Unreal Engine Developer",
   "tagline": "Building systems that feel good, run fast, and scale online.",
   "role": "Gameplay & Systems Engineer",
   "stack": "C++ | Unreal Engine | Multiplayer | Python",
@@ -24,10 +24,10 @@
   ],
   "tags": ["Abu Dhabi", "Remote", "C++", "Unreal 5"],
   "stats": [
-    { "label": "YEARS_EXP", "value": "5+" },
-    { "label": "SHIPPED_PROJECTS", "value": "10+" },
-    { "label": "LATENCY_REDUCTION", "value": "20%" },
-    { "label": "RESPONSIVENESS_GAIN", "value": "25%" }
+    { "label": "Years of experience", "value": "5+" },
+    { "label": "Projects shipped", "value": "10+" },
+    { "label": "Latency reduction", "value": "20%" },
+    { "label": "Responsiveness gain", "value": "25%" }
   ],
   "marquee": [
     "UNREAL ENGINE",

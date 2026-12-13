@@ -51,42 +51,32 @@
 }
 
 :root {
-  /* Retro arcade CRT theme — warm dark with amber/orange/magenta/green neon.
-     Deliberately avoids indigo/blue. */
-  --radius: 0.25rem;
-
-  --crt-bg: oklch(0.16 0.02 60);
-  --background: oklch(0.13 0.025 55);
-  --foreground: oklch(0.92 0.08 75);
-
-  --card: oklch(0.17 0.03 55);
-  --card-foreground: oklch(0.92 0.08 75);
-  --popover: oklch(0.17 0.03 55);
-  --popover-foreground: oklch(0.92 0.08 75);
-
-  --primary: oklch(0.78 0.17 65);
-  --primary-foreground: oklch(0.16 0.02 60);
-
-  --secondary: oklch(0.24 0.04 55);
-  --secondary-foreground: oklch(0.92 0.08 75);
-
-  --muted: oklch(0.22 0.03 55);
-  --muted-foreground: oklch(0.7 0.06 70);
-
-  --accent: oklch(0.7 0.18 30);
-  --accent-foreground: oklch(0.95 0.05 75);
-
-  --destructive: oklch(0.65 0.24 25);
-  --border: oklch(0.32 0.05 60 / 60%);
-  --input: oklch(0.26 0.04 55);
-  --ring: oklch(0.78 0.17 65);
-
-  /* Neon accent palette */
-  --neon-amber: oklch(0.82 0.16 75);
-  --neon-orange: oklch(0.72 0.2 55);
-  --neon-magenta: oklch(0.68 0.24 350);
-  --neon-green: oklch(0.78 0.19 145);
-  --neon-yellow: oklch(0.88 0.17 90);
+  color-scheme: light;
+  --radius: 0.875rem;
+  --crt-bg: oklch(0.985 0.006 250);
+  --background: oklch(0.985 0.006 250);
+  --foreground: oklch(0.25 0.025 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.025 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.025 255);
+  --primary: oklch(0.48 0.13 250);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.014 250);
+  --secondary-foreground: oklch(0.3 0.04 250);
+  --muted: oklch(0.96 0.01 250);
+  --muted-foreground: oklch(0.52 0.025 255);
+  --accent: oklch(0.94 0.025 220);
+  --accent-foreground: oklch(0.31 0.06 250);
+  --destructive: oklch(0.58 0.2 25);
+  --border: oklch(0.9 0.012 250);
+  --input: oklch(0.9 0.012 250);
+  --ring: oklch(0.56 0.12 250);
+  --neon-amber: oklch(0.48 0.13 250);
+  --neon-orange: oklch(0.53 0.12 225);
+  --neon-magenta: oklch(0.5 0.11 260);
+  --neon-green: oklch(0.48 0.1 190);
+  --neon-yellow: oklch(0.56 0.1 235);
 
   --chart-1: var(--neon-amber);
   --chart-2: var(--neon-orange);
@@ -94,24 +84,24 @@
   --chart-4: var(--neon-green);
   --chart-5: var(--neon-yellow);
 
-  --sidebar: oklch(0.15 0.025 55);
-  --sidebar-foreground: oklch(0.92 0.08 75);
-  --sidebar-primary: oklch(0.78 0.17 65);
-  --sidebar-primary-foreground: oklch(0.16 0.02 60);
-  --sidebar-accent: oklch(0.24 0.04 55);
-  --sidebar-accent-foreground: oklch(0.92 0.08 75);
-  --sidebar-border: oklch(0.32 0.05 60 / 60%);
-  --sidebar-ring: oklch(0.78 0.17 65);
+  --sidebar: oklch(0.98 0.006 250);
+  --sidebar-foreground: oklch(0.25 0.025 255);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--secondary-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
-  /* Theme is dark-first; dark vars mirror root. */
-  --background: oklch(0.11 0.022 55);
-  --foreground: oklch(0.93 0.08 75);
-  --card: oklch(0.15 0.028 55);
-  --card-foreground: oklch(0.93 0.08 75);
-  --popover: oklch(0.15 0.028 55);
-  --popover-foreground: oklch(0.93 0.08 75);
+  color-scheme: light;
+  --background: oklch(0.985 0.006 250);
+  --foreground: oklch(0.25 0.025 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.025 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.025 255);
 }
 
 /* ---------- Accent-color theme switcher ----------
@@ -156,15 +146,10 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-retro), monospace;
-    font-size: 1.875rem;
-    line-height: 1.5;
-    /* Warm vignette + subtle scanline base */
-    background-image:
-      radial-gradient(ellipse at 50% 0%, oklch(0.22 0.05 55 / 0.55), transparent 60%),
-      radial-gradient(ellipse at 100% 100%, oklch(0.2 0.06 30 / 0.4), transparent 55%),
-      radial-gradient(ellipse at 0% 80%, oklch(0.2 0.05 145 / 0.25), transparent 55%);
-    background-attachment: fixed;
+    font-family: var(--font-retro);
+    font-size: 1rem;
+    line-height: 1.65;
+    background-image: none;
   }
   ::selection {
     background: var(--neon-magenta);
@@ -174,53 +159,29 @@
 
 /* ---------- Retro fonts helpers ---------- */
 .font-pixel {
-  font-family: var(--font-pixel), monospace;
+  font-family: var(--font-retro);
 }
 .font-retro {
-  font-family: var(--font-retro), monospace;
+  font-family: var(--font-retro);
 }
 
 /* ---------- CRT scanline + flicker overlay ---------- */
 /* Default CRT settings (overridden by src/lib/crt-settings.ts at runtime). */
 :root {
-  --crt-scanline-opacity: 1;
-  --crt-glow: 1;
-  --crt-curvature: 1;
+  --crt-scanline-opacity: 0;
+  --crt-glow: 0;
+  --crt-curvature: 0;
 }
 .crt-scanlines {
   position: relative;
 }
 .crt-scanlines::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.18) 3px,
-    rgba(0, 0, 0, 0.18) 4px
-  );
-  mix-blend-mode: multiply;
-  z-index: 2;
+  display: none;
 }
 
 /* Global CRT sweep lines across the whole page */
 .crt-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 50;
-  opacity: var(--crt-scanline-opacity, 1);
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0) 2px,
-      rgba(0, 0, 0, 0.12) 3px,
-      rgba(0, 0, 0, 0.12) 4px
-    );
+  display: none;
 }
 .crt-overlay::before {
   content: "";
@@ -248,80 +209,52 @@
 /* Curvature vignette strength driven by --crt-curvature. Applied to the
    vignette layer in CRTOverlay. Opacity scales 0..1 with the setting. */
 .crt-curvature {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 49;
-  opacity: var(--crt-curvature, 1);
-  background: radial-gradient(
-    ellipse at center,
-    transparent 50%,
-    rgba(0, 0, 0, 0.6) 100%
-  );
-  transition: opacity 0.2s ease-out;
+  display: none;
 }
 
 /* Neon glow multiplier — scales text-shadow glows site-wide via the
    --crt-glow custom property. Individual .neon-* helpers consume it. */
 .neon-amber {
-  color: var(--neon-amber);
-  text-shadow:
-    0 0 calc(4px * var(--crt-glow, 1)) rgba(255, 176, 60, 0.7),
-    0 0 calc(12px * var(--crt-glow, 1)) rgba(255, 140, 40, 0.4);
+  color: var(--primary);
+  text-shadow: none;
 }
 .neon-orange {
-  color: var(--neon-orange);
-  text-shadow:
-    0 0 calc(4px * var(--crt-glow, 1)) rgba(255, 120, 40, 0.7),
-    0 0 calc(14px * var(--crt-glow, 1)) rgba(255, 90, 20, 0.45);
+  color: var(--primary);
+  text-shadow: none;
 }
 .neon-magenta {
-  color: var(--neon-magenta);
-  text-shadow:
-    0 0 calc(4px * var(--crt-glow, 1)) rgba(255, 60, 160, 0.7),
-    0 0 calc(14px * var(--crt-glow, 1)) rgba(220, 30, 140, 0.45);
+  color: var(--primary);
+  text-shadow: none;
 }
 .neon-green {
-  color: var(--neon-green);
-  text-shadow:
-    0 0 calc(4px * var(--crt-glow, 1)) rgba(80, 230, 140, 0.7),
-    0 0 calc(14px * var(--crt-glow, 1)) rgba(40, 200, 110, 0.45);
+  color: var(--primary);
+  text-shadow: none;
 }
 .neon-yellow {
-  color: var(--neon-yellow);
-  text-shadow:
-    0 0 calc(4px * var(--crt-glow, 1)) rgba(255, 220, 80, 0.7),
-    0 0 calc(14px * var(--crt-glow, 1)) rgba(230, 190, 40, 0.45);
+  color: var(--primary);
+  text-shadow: none;
 }
 
 /* Neon border glow for cards */
 .neon-border-amber {
-  border: 1px solid color-mix(in oklch, var(--neon-amber) 55%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--neon-amber) 18%, transparent),
-    0 0 18px -4px color-mix(in oklch, var(--neon-amber) 60%, transparent),
-    inset 0 0 22px -10px color-mix(in oklch, var(--neon-amber) 40%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px oklch(0.25 0.04 255 / 0.06);
 }
 .neon-border-magenta {
-  border: 1px solid color-mix(in oklch, var(--neon-magenta) 55%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--neon-magenta) 18%, transparent),
-    0 0 18px -4px color-mix(in oklch, var(--neon-magenta) 60%, transparent),
-    inset 0 0 22px -10px color-mix(in oklch, var(--neon-magenta) 40%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px oklch(0.25 0.04 255 / 0.06);
 }
 .neon-border-green {
-  border: 1px solid color-mix(in oklch, var(--neon-green) 55%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--neon-green) 18%, transparent),
-    0 0 18px -4px color-mix(in oklch, var(--neon-green) 60%, transparent),
-    inset 0 0 22px -10px color-mix(in oklch, var(--neon-green) 40%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px oklch(0.25 0.04 255 / 0.06);
 }
 .neon-border-orange {
-  border: 1px solid color-mix(in oklch, var(--neon-orange) 55%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--neon-orange) 18%, transparent),
-    0 0 18px -4px color-mix(in oklch, var(--neon-orange) 60%, transparent),
-    inset 0 0 22px -10px color-mix(in oklch, var(--neon-orange) 40%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px oklch(0.25 0.04 255 / 0.06);
 }
 
 /* ---------- 3D scene utilities ---------- */
@@ -336,42 +269,12 @@
   backface-visibility: hidden;
 }
 
-/* Glitch text effect */
 .glitch {
-  position: relative;
-  display: inline-block;
+  display: inline;
 }
 .glitch::before,
 .glitch::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.glitch::before {
-  color: var(--neon-magenta);
-  z-index: -1;
-  animation: glitch-1 2.5s infinite linear alternate-reverse;
-}
-.glitch::after {
-  color: var(--neon-green);
-  z-index: -2;
-  animation: glitch-2 3s infinite linear alternate-reverse;
-}
-@keyframes glitch-1 {
-  0% { transform: translate(0, 0); clip-path: inset(0 0 85% 0); }
-  20% { transform: translate(-2px, 1px); clip-path: inset(40% 0 40% 0); }
-  40% { transform: translate(2px, -1px); clip-path: inset(70% 0 10% 0); }
-  60% { transform: translate(-1px, 0); clip-path: inset(20% 0 60% 0); }
-  80% { transform: translate(1px, 1px); clip-path: inset(55% 0 25% 0); }
-  100% { transform: translate(0, 0); clip-path: inset(0 0 85% 0); }
-}
-@keyframes glitch-2 {
-  0% { transform: translate(0, 0); clip-path: inset(80% 0 5% 0); }
-  25% { transform: translate(2px, -1px); clip-path: inset(10% 0 70% 0); }
-  50% { transform: translate(-2px, 1px); clip-path: inset(45% 0 35% 0); }
-  75% { transform: translate(1px, 0); clip-path: inset(65% 0 15% 0); }
-  100% { transform: translate(0, 0); clip-path: inset(80% 0 5% 0); }
+  display: none;
 }
 
 /* ---------- Click glitch ----------
@@ -412,7 +315,7 @@
   }
 }
 .glitch-clicked {
-  animation: btn-click-glitch 280ms steps(2, jump-none) 1;
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .glitch-clicked {
@@ -476,10 +379,7 @@
 
 /* Blinking terminal cursor */
 .blink-cursor::after {
-  content: "▋";
-  margin-left: 2px;
-  animation: blink 1s steps(2) infinite;
-  color: var(--neon-amber);
+  display: none;
 }
 @keyframes blink {
   0%, 50% { opacity: 1; }
@@ -530,29 +430,23 @@
   50% { transform: translateY(-8px); }
 }
 
-/* Scrollbar styling — retro */
 ::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: oklch(0.12 0.02 55);
+  background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in oklch, var(--neon-amber) 45%, transparent);
-  border: 2px solid oklch(0.12 0.02 55);
-  border-radius: 0;
+  background: var(--border);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--neon-amber);
+  background: var(--muted-foreground);
 }
 
-/* Pixelated grid background helper */
 .grid-bg {
-  background-image:
-    linear-gradient(color-mix(in oklch, var(--neon-amber) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklch, var(--neon-amber) 8%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-image: none;
 }
 
 /* ---------- Boot sequence (CRT power-on) ---------- */
@@ -846,4 +740,185 @@
   @page {
     margin: 1.5cm;
   }
+}
+
+/* ---------- Recruiter-friendly portfolio theme ---------- */
+:root {
+  color-scheme: light;
+  --radius: 0.875rem;
+  --background: oklch(0.985 0.006 250);
+  --foreground: oklch(0.25 0.025 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.025 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.025 255);
+  --primary: oklch(0.48 0.13 250);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.014 250);
+  --secondary-foreground: oklch(0.3 0.04 250);
+  --muted: oklch(0.96 0.01 250);
+  --muted-foreground: oklch(0.52 0.025 255);
+  --accent: oklch(0.94 0.025 220);
+  --accent-foreground: oklch(0.31 0.06 250);
+  --border: oklch(0.9 0.012 250);
+  --input: oklch(0.9 0.012 250);
+  --ring: oklch(0.56 0.12 250);
+  --neon-amber: oklch(0.48 0.13 250);
+  --neon-orange: oklch(0.53 0.12 225);
+  --neon-magenta: oklch(0.5 0.11 260);
+  --neon-green: oklch(0.48 0.1 190);
+  --neon-yellow: oklch(0.56 0.1 235);
+  --chart-1: var(--neon-amber);
+  --chart-2: var(--neon-orange);
+  --chart-3: var(--neon-magenta);
+  --chart-4: var(--neon-green);
+  --chart-5: var(--neon-yellow);
+  --sidebar: oklch(0.98 0.006 250);
+  --sidebar-foreground: oklch(0.25 0.025 255);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--secondary-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --font-retro: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-pixel: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root.dark {
+  color-scheme: light;
+  --background: oklch(0.985 0.006 250);
+  --foreground: oklch(0.25 0.025 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.025 255);
+  --muted-foreground: oklch(0.52 0.025 255);
+  --border: oklch(0.9 0.012 250);
+}
+
+@layer base {
+  body {
+    --font-retro: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-pixel: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-retro);
+    font-size: 1rem;
+    line-height: 1.65;
+    background-image:
+      radial-gradient(ellipse at 12% 0%, oklch(0.94 0.025 230 / 0.55), transparent 38%),
+      radial-gradient(ellipse at 90% 30%, oklch(0.96 0.018 275 / 0.38), transparent 34%);
+    background-attachment: fixed;
+  }
+}
+
+.grid-bg {
+  background-image: none;
+}
+
+.font-pixel,
+.font-retro {
+  font-family: var(--font-retro);
+  letter-spacing: normal;
+}
+
+.neon-amber,
+.neon-orange,
+.neon-magenta,
+.neon-green,
+.neon-yellow {
+  color: var(--primary);
+  text-shadow: none;
+}
+
+.neon-border-amber,
+.neon-border-orange,
+.neon-border-magenta,
+.neon-border-green {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px oklch(0.25 0.04 255 / 0.06);
+}
+
+.pixel-corners::before,
+.pixel-corners::after,
+.glitch::before,
+.glitch::after {
+  display: none;
+}
+
+.count-glow {
+  animation: none;
+  text-shadow: none;
+}
+
+.crt-overlay,
+.crt-curvature,
+.crt-warmth {
+  display: none;
+}
+
+:root[data-neon-accent],
+:root[data-neon-accent-auto="1"] {
+  --primary: oklch(0.48 0.13 250);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.56 0.12 250);
+  --neon-amber: oklch(0.48 0.13 250);
+  --neon-orange: oklch(0.53 0.12 225);
+  --neon-magenta: oklch(0.5 0.11 260);
+  --neon-green: oklch(0.48 0.1 190);
+  animation: none;
+}
+
+div[class*="bg-[oklch(0.07_0.02_55)]"] {
+  display: none !important;
+}
+
+#top > div:last-child {
+  display: none;
+}
+
+.marquee {
+  animation: none;
+  white-space: normal;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0.5rem;
+}
+
+#about [class~="md:col-span-2"] > div > div {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 8px 24px oklch(0.25 0.04 255 / 0.06);
+}
+
+#about pre {
+  font-family: var(--font-retro);
+  line-height: 1.7;
+}
+
+button,
+input,
+textarea {
+  border-radius: 0.625rem;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: oklch(0.97 0.008 250);
+}
+
+::-webkit-scrollbar-thumb {
+  background: oklch(0.78 0.025 250);
+  border: 2px solid oklch(0.97 0.008 250);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
 }
